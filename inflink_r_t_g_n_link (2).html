@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFLINK ∞ — Rút Gọn Link</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#090a0f',
+                        darkCard: '#12141c',
+                        darkCardHover: '#181b26',
+                        accent: '#5567ff',
+                    },
+                    fontFamily: {
+                        custom: ['CatboxCustomFont', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom Font Embedding -->
+    <style>
+        @font-face {
+            font-family: 'CatboxCustomFont';
+            src: url('https://files.catbox.moe/f2xc2s.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+    </style>
+    <!-- Font Inter Fallback -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Dynamic Favicon -->
+    <link id="dynamicFavicon" rel="icon" type="image/png" href="">
+    <script>
+        (function() {
+            var obfFaviconUrl = "\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002f\u0063\u0064\u006e\u002e\u0070\u0068\u006f\u0074\u006f\u0074\u0075\u0072\u006c\u002e\u0063\u006f\u006d\u002f\u006d\u0065\u006d\u0062\u0065\u0072\u002f\u0032\u0030\u0032\u0036\u002d\u0031\u0030\u002d\u0033\u0030\u002d\u0039\u0062\u0031\u0066\u0061\u0036\u0037\u0038\u002d\u0036\u0065\u0036\u0034\u002d\u0034\u0035\u0066\u0065\u002d\u0038\u0062\u0036\u0030\u002d\u0030\u0036\u0036\u0062\u0037\u0065\u0066\u0035\u0030\u0064\u0061\u0061\u002e\u0070\u006e\u0067";
+            document.addEventListener("DOMContentLoaded", function() {
+                var link = document.getElementById("dynamicFavicon");
+                if (link) link.href = obfFaviconUrl;
+            });
+        })();
+    </script>
+    <style>
+        body {
+            font-family: 'CatboxCustomFont', 'Inter', sans-serif;
+            background-color: #090a0f;
+            color: #e2e8f0;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12141c;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #272a37;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #373b4d;
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px -5px rgba(85, 103, 255, 0.3);
+        }
+        .glow-tiktok {
+            box-shadow: 0 0 30px -5px rgba(244, 63, 94, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-[#090a0f]/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-[#12141c] border border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl transform transition-all">
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Xác nhận xóa lịch sử</h3>
+            </div>
+            <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+                Bạn có chắc chắn muốn xóa toàn bộ danh sách link đã lưu trên trình duyệt này không? Hành động này không thể hoàn tác.
+            </p>
+            <div class="flex items-center justify-end space-x-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 transition">
+                    Hủy bỏ
+                </button>
+                <button onclick="executeClearAllLinks()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/20 transition">
+                    Xóa tất cả
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen loader for redirection sequence -->
+    <div id="redirectScreen" class="fixed inset-0 bg-[#090a0f]/95 backdrop-blur-xl text-white z-50 flex flex-col items-center justify-center p-6 text-center hidden">
+        <div class="bg-[#12141c] border border-slate-800/80 rounded-3xl p-8 max-w-md w-full shadow-2xl glow-tiktok flex flex-col items-center relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Icon / Animation -->
+            <div class="w-20 h-20 bg-gradient-to-tr from-pink-600 to-rose-500 text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-pink-600/30">
+                <i class="fa-brands fa-tiktok text-4xl"></i>
+            </div>
+
+            <!-- Main Question Prompt -->
+            <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-300 to-indigo-400 mb-3">
+                Follow chủ link chưa?
+            </h2>
+            <p class="text-slate-400 text-sm mb-8 leading-relaxed">
+                Vui lòng ủng hộ chủ sở hữu bằng cách theo dõi kênh TikTok trước khi tiếp tục đến liên kết gốc!
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="w-full space-y-3 z-10">
+                <a id="tiktokBtn" href="https://www.tiktok.com/@dinhgiaphat1309?_r=1&_t=ZS-9BGHXuNBxcT" target="_blank" onclick="unlockTargetBtn()"
+                    class="w-full bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-pink-500/25 transition duration-200 flex items-center justify-center space-x-2.5">
+                    <i class="fa-brands fa-tiktok text-xl"></i>
+                    <span>Mở Kênh TikTok (Để Unlock)</span>
+                </a>
+
+                <button id="goTargetBtn" onclick="goToTargetUrl()" disabled
+                    class="w-full bg-slate-800 text-slate-500 font-bold py-3.5 px-6 rounded-xl cursor-not-allowed border border-slate-700/50 transition duration-200 flex items-center justify-center space-x-2.5">
+                    <i class="fa-solid fa-lock text-lg" id="lockIcon"></i>
+                    <span id="targetBtnText">Vui lòng mở TikTok trước</span>
+                </button>
+            </div>
+            
+            <p class="text-[11px] text-slate-500 mt-6 z-10">Bạn phải bấm vào "Mở Kênh TikTok" để mở khóa nút "Đi Tới Link Gốc".</p>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="container mx-auto px-4 py-10 max-w-3xl relative">
+        <!-- Background Ambient Glow -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#5567ff]/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <!-- Header -->
+        <header class="text-center mb-10 relative z-10">
+            <div class="inline-flex items-center justify-center w-18 h-18 bg-[#12141c] border border-slate-800 text-[#5567ff] rounded-2xl shadow-xl glow-effect mb-4 p-4">
+                <i class="fa-solid fa-bolt-lightning text-3xl"></i>
+            </div>
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <span class="px-2.5 py-0.5 text-[10px] font-bold tracking-widest uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full">
+                    CYBER EDITION v3.1 (CUSTOM FONT)
+                </span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 uppercase drop-shadow-sm">
+                INFLINK <span class="text-white">∞</span>
+            </h1>
+            <p class="text-slate-400 mt-2.5 text-sm sm:text-base">Hệ thống rút gọn liên kết dạng ngắn gọn 5 ký tự số</p>
+        </header>
+
+        <!-- Toast Alert Notification -->
+        <div id="toast" class="hidden transition-all duration-300 transform -translate-y-2 mb-4 p-4 rounded-xl shadow-xl border flex items-center justify-between z-40 relative">
+            <div class="flex items-center space-x-3">
+                <i id="toastIcon" class="fa-solid text-lg"></i>
+                <span id="toastMessage" class="text-sm font-medium"></span>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Input Form Section -->
+        <div class="bg-[#12141c] border border-slate-800/80 p-6 sm:p-8 rounded-3xl shadow-2xl mb-8 relative z-10">
+            <form id="shortenForm" onsubmit="handleShorten(event)" class="space-y-5">
+                <div>
+                    <label for="originalUrl" class="block text-sm font-semibold text-slate-300 mb-2">Nhập đường dẫn URL gốc:</label>
+                    <div class="relative rounded-2xl shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-globe text-base"></i>
+                        </div>
+                        <input type="text" id="originalUrl" required placeholder="https://example.com/duong-dan-cua-ban..."
+                            class="block w-full pl-11 pr-4 py-4 bg-[#090a0f] border border-slate-800 rounded-2xl focus:ring-2 focus:ring-[#5567ff] focus:border-[#5567ff] text-white text-sm transition font-normal outline-none placeholder:text-slate-600">
+                    </div>
+                </div>
+                
+                <!-- Badges -->
+                <div class="flex flex-wrap gap-2 text-xs font-medium text-indigo-300 bg-[#090a0f] p-3.5 rounded-2xl border border-slate-800">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-fingerprint text-[#5567ff]"></i> Kiểu link: <b class="text-white">5 chữ số ngẫu nhiên</b></span>
+                    <span class="text-slate-700">|</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-clock text-[#5567ff]"></i> Thời hạn: <b class="text-white">Vĩnh viễn</b></span>
+                </div>
+
+                <button type="submit" 
+                    class="w-full bg-[#5567ff] hover:bg-[#4352e0] active:bg-[#3441cc] text-white font-semibold py-4 px-6 rounded-2xl shadow-lg shadow-[#5567ff]/30 transition duration-200 flex items-center justify-center space-x-2 text-sm tracking-wide">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Tạo Link Rút Gọn (5 Chữ Số)</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Newly Generated Short Link Result Box -->
+        <div id="resultBox" class="hidden bg-[#12141c] border border-emerald-500/30 rounded-3xl p-6 mb-8 shadow-2xl relative z-10 transition-all duration-300">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-emerald-400 font-semibold text-sm flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span>Link rút gọn 5 ký tự đã sẵn sàng!</span>
+                </h3>
+                <span class="text-[10px] font-extrabold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full">5 KÝ TỰ SỐ</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input type="text" id="resultUrl" readonly 
+                    class="w-full bg-[#090a0f] border border-slate-800 text-emerald-300 font-semibold text-sm rounded-2xl px-4 py-3.5 outline-none select-all">
+                <button onclick="copyToClipboard(document.getElementById('resultUrl').value)" 
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-5 py-3.5 rounded-2xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center space-x-2 shrink-0 text-sm">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Sao Chép</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- History / Saved Links List -->
+        <div class="bg-[#12141c] border border-slate-800/80 rounded-3xl shadow-2xl overflow-hidden relative z-10">
+            <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+                <h2 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-clock-rotate-left text-[#5567ff]"></i>
+                    <span>Lịch Sử Link Đã Tạo</span>
+                </h2>
+                <button onclick="openConfirmModal()" class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition px-3 py-1.5 rounded-xl hover:bg-rose-500/10">
+                    Xóa Lịch Sử
+                </button>
+            </div>
+
+            <div id="historyList" class="divide-y divide-slate-800/60 max-h-96 overflow-y-auto">
+                <!-- Dynamic Items -->
+            </div>
+            
+            <div id="emptyState" class="p-10 text-center hidden">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-[#090a0f] border border-slate-800 text-slate-600 rounded-2xl mb-3">
+                    <i class="fa-solid fa-link-slash text-xl"></i>
+                </div>
+                <p class="text-slate-400 text-sm font-medium">Chưa có link nào được lưu trong lịch sử máy này.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-slate-600 border-t border-slate-900 mt-12 bg-[#090a0f] relative z-10">
+        <p>INFLINK 5-Digit Code Edition — Fully Obfuscated Script.</p>
+    </footer>
+
+    <!-- Obfuscated JavaScript Logic -->
+    <script>
+        (function(){
+            'use strict';
+            const k = 'permanent_short_links_v4_5digits';
+            let targetUrl = '', isTkOpen = false;
+            
+            function genCode() {
+                let s = '';
+                for(let i=0; i<5; i++) {
+                    s += Math.floor(Math.random() * 10);
+                }
+                return s;
+            }
+            
+            function getBase() {
+                let o = window.location.origin, p = window.location.pathname;
+                if(!o || o === 'null' || o.startsWith('blob:')) {
+                    return window.location.href.replace(/^blob:/, '').split('#')[0].split('?')[0];
+                }
+                return (o + p).replace(/\/$/, '');
+            }
+            
+            function esc(str) {
+                const d = document.createElement('div');
+                d.textContent = str;
+                return d.innerHTML;
+            }
+            
+            window.addEventListener('DOMContentLoaded', () => { checkHash(); renderHist(); });
+            window.addEventListener('hashchange', checkHash);
+            
+            function checkHash() {
+                const hash = window.location.hash.substring(1);
+                if(!hash) return;
+                const db = getDb();
+                let tgt = null;
+                if(db[hash]) {
+                    tgt = typeof db[hash] === 'string' ? db[hash] : db[hash].original;
+                }
+                if(tgt) {
+                    targetUrl = tgt;
+                    isTkOpen = false;
+                    lockBtn();
+                    const scr = document.getElementById('redirectScreen');
+                    if(scr) scr.classList.remove('hidden');
+                } else {
+                    showT('Mã liên kết 5 chữ số không tồn tại hoặc đã hết hạn!', 'error');
+                    try { history.pushState('', document.title, window.location.pathname + window.location.search); } catch(e){}
+                }
+            }
+            
+            window.unlockTargetBtn = function() {
+                isTkOpen = true;
+                const btn = document.getElementById('goTargetBtn'), icon = document.getElementById('lockIcon'), txt = document.getElementById('targetBtnText');
+                if(btn) {
+                    btn.disabled = false;
+                    btn.className = 'w-full bg-[#5567ff] hover:bg-[#4352e0] active:bg-[#3441cc] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-[#5567ff]/30 transition duration-200 flex items-center justify-center space-x-2.5 cursor-pointer';
+                }
+                if(icon) icon.className = 'fa-solid fa-arrow-right-to-bracket text-lg';
+                if(txt) txt.textContent = 'Đi Tới Link Gốc';
+            };
+            
+            function lockBtn() {
+                const btn = document.getElementById('goTargetBtn'), icon = document.getElementById('lockIcon'), txt = document.getElementById('targetBtnText');
+                if(btn) {
+                    btn.disabled = true;
+                    btn.className = 'w-full bg-slate-800 text-slate-500 font-bold py-3.5 px-6 rounded-2xl cursor-not-allowed border border-slate-700/50 transition duration-200 flex items-center justify-center space-x-2.5';
+                }
+                if(icon) icon.className = 'fa-solid fa-lock text-lg';
+                if(txt) txt.textContent = 'Vui lòng mở TikTok trước';
+            }
+            
+            window.goToTargetUrl = function() {
+                if(!isTkOpen) {
+                    showT('Bạn phải nhấn vào nút "Mở Kênh TikTok" trước!', 'error');
+                    return;
+                }
+                if(targetUrl) window.location.href = targetUrl;
+            };
+            
+            function getDb() {
+                try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e) { return {}; }
+            }
+            
+            function saveDb(d) {
+                try { localStorage.setItem(k, JSON.stringify(d)); } catch(e) {}
+            }
+            
+            window.handleShorten = function(e) {
+                e.preventDefault();
+                const inp = document.getElementById('originalUrl');
+                let u = inp.value.trim();
+                if(!u) return;
+                if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+                
+                const db = getDb();
+                let code = genCode();
+                let tries = 0;
+                while(db[code] && tries < 20) {
+                    code = genCode();
+                    tries++;
+                }
+                db[code] = { original: u, createdAt: new Date().toLocaleDateString('vi-VN') };
+                saveDb(db);
+                
+                const base = getBase();
+                const shortU = `${base}#${code}`;
+                document.getElementById('resultUrl').value = shortU;
+                document.getElementById('resultBox').classList.remove('hidden');
+                inp.value = '';
+                renderHist();
+                showT('Tạo link 5 chữ số thành công!', 'success');
+            };
+            
+            function renderHist() {
+                const list = document.getElementById('historyList'), empty = document.getElementById('emptyState');
+                const db = getDb(), entries = Object.entries(db).reverse();
+                if(entries.length === 0) {
+                    list.innerHTML = '';
+                    empty.classList.remove('hidden');
+                    return;
+                }
+                empty.classList.add('hidden');
+                const base = getBase();
+                list.innerHTML = entries.map(([code, item]) => {
+                    const orig = typeof item === 'string' ? item : item.original;
+                    const full = `${base}#${code}`;
+                    const sf = esc(full), so = esc(orig), sc = esc(code);
+                    return `
+                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#181b26] transition">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold text-[10px] px-2.5 py-1 rounded-xl shrink-0 flex items-center gap-1">
+                                        <i class="fa-solid fa-hashtag text-[10px]"></i> ${sc}
+                                    </span>
+                                    <a href="${sf}" target="_blank" class="font-semibold text-indigo-400 hover:text-indigo-300 text-sm truncate hover:underline">${sf}</a>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1.5 truncate">Gốc: ${so}</p>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <button onclick="copyToClipboard('${sf}')" title="Sao chép Link" class="text-xs bg-[#090a0f] hover:bg-indigo-600/20 text-slate-300 hover:text-indigo-400 font-medium px-3.5 py-2 rounded-xl border border-slate-800 transition flex items-center space-x-1.5">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Sao chép</span>
+                                </button>
+                                <button onclick="deleteLink('${sc}')" title="Xóa khỏi lịch sử" class="text-xs text-rose-400/80 hover:text-rose-400 p-2 rounded-xl hover:bg-rose-500/10 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            window.deleteLink = function(code) {
+                const db = getDb();
+                if(db[code]) {
+                    delete db[code];
+                    saveDb(db);
+                    renderHist();
+                    showT('Đã xóa khỏi lịch sử!', 'info');
+                }
+            };
+            
+            window.openConfirmModal = function() {
+                if(Object.keys(getDb()).length === 0) {
+                    showT('Lịch sử đang trống!', 'info');
+                    return;
+                }
+                document.getElementById('confirmModal').classList.remove('hidden');
+            };
+            
+            window.closeConfirmModal = function() {
+                document.getElementById('confirmModal').classList.add('hidden');
+            };
+            
+            window.executeClearAllLinks = function() {
+                localStorage.removeItem(k);
+                renderHist();
+                document.getElementById('resultBox').classList.add('hidden');
+                window.closeConfirmModal();
+                showT('Đã dọn dẹp lịch sử!', 'info');
+            };
+            
+            window.copyToClipboard = function(text) {
+                if(!text) return;
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showT('Đã sao chép vào khay nhớ tạm!', 'success');
+                } catch(e) {
+                    showT('Không thể sao chép!', 'error');
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            };
+            
+            let tOut;
+            function showT(msg, type = 'info') {
+                const toast = document.getElementById('toast'), tMsg = document.getElementById('toastMessage'), tIcon = document.getElementById('toastIcon');
+                tMsg.textContent = msg;
+                toast.className = 'transition-all duration-300 transform mb-4 p-4 rounded-2xl shadow-xl border flex items-center justify-between z-40 relative ';
+                tIcon.className = 'fa-solid text-lg ';
+                if(type === 'success') {
+                    toast.classList.add('bg-[#12141c]', 'border-emerald-500/30', 'text-emerald-300');
+                    tIcon.classList.add('fa-circle-check', 'text-emerald-400');
+                } else if(type === 'error') {
+                    toast.classList.add('bg-[#12141c]', 'border-rose-500/30', 'text-rose-300');
+                    tIcon.classList.add('fa-circle-xmark', 'text-rose-400');
+                } else {
+                    toast.classList.add('bg-[#12141c]', 'border-indigo-500/30', 'text-indigo-300');
+                    tIcon.classList.add('fa-circle-info', 'text-indigo-400');
+                }
+                toast.classList.remove('hidden');
+                clearTimeout(tOut);
+                tOut = setTimeout(() => { window.hideToast(); }, 3500);
+            }
+            
+            window.hideToast = function() {
+                const toast = document.getElementById('toast');
+                if(toast) toast.classList.add('hidden');
+            };
+        })();
+    </script>
+</body>
+</html>
